@@ -1,0 +1,279 @@
+:root {
+  --accent: #a53e16;
+  --line: #deded9;
+  --sub: #565b68;
+  --navy: #1d3043;
+  background: #f8f8f5;
+  color: #1b2b3c;
+}
+.brand svg,
+.goal {
+  color: #aa4318;
+}
+.primary,
+.large .slideNav button.primary {
+  background: #ff9353;
+  color: #311905;
+}
+.primary:hover {
+  background: #ffab78;
+}
+a.presentation {
+  background: var(--navy);
+  color: white;
+}
+a.presentation:hover {
+  background: #304860;
+}
+.lane {
+  background: #eeefed;
+  min-width: 0;
+}
+.lane0 {
+  --color: #9e3f17;
+  --tint: #ffebdb;
+}
+.lane .card {
+  border-color: #e4e6e2;
+}
+.laneTitle {
+  position: sticky;
+  top: 0;
+  background: inherit;
+  z-index: 1;
+}
+.laneTitle button {
+  flex-shrink: 0;
+}
+.laneTitle h2 {
+  white-space: nowrap;
+}
+.lanes {
+  max-height: max(510px, calc(100dvh - 337px));
+  align-items: stretch;
+}
+.lane {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d0d5d9 transparent;
+}
+.laneTitle {
+  padding-top: 10px;
+}
+.lane {
+  padding-top: 0;
+}
+.card .excerpt {
+  line-height: 1.55;
+}
+.card strong {
+  margin-top: 9px;
+}
+.talk {
+  display: grid;
+  grid-template-columns: 45% 55%;
+  aspect-ratio: 16/9;
+  background: #fff;
+  align-items: stretch;
+}
+.words,
+.scene {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+.words {
+  padding: 5cqw 3.2cqw 5cqw 4.2cqw;
+}
+.words h2 {
+  font-size: 4.15cqw;
+  line-height: 1.1;
+  margin: 2.5cqw 0 1.7cqw;
+}
+.words p {
+  font-size: 1.85cqw;
+  color: var(--sub);
+  line-height: 1.55;
+}
+.words a {
+  padding: 1cqw 2cqw;
+  margin-top: 3cqw;
+  font-size: 1.7cqw;
+}
+.scene {
+  padding: 5cqw 3cqw;
+  background: var(--navy);
+  color: white;
+  align-items: center;
+}
+.scene ol {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  counter-reset: r;
+  width: 88%;
+}
+.scene li {
+  font-size: 2cqw;
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  padding: 2cqw 0;
+  border-bottom: 1px solid #ffffff3b;
+}
+.scene li:last-child {
+  border: 0;
+}
+.scene li:before {
+  content: "0" counter(r);
+  counter-increment: r;
+  color: #ffa568;
+  font-weight: 800;
+  font-size: 1.5cqw;
+}
+.scene img {
+  max-width: 100%;
+  max-height: 43cqw;
+  border-radius: 1cqw;
+  object-fit: contain;
+}
+.words h2 {
+  font-family: Georgia, serif;
+}
+.lanes {
+  grid-template-rows: minmax(0, 1fr);
+}
+.lane {
+  min-height: 0;
+}
+@media (max-width: 760px) {
+  .talk {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: auto;
+  }
+  .words {
+    padding: 48px 23px 26px;
+  }
+  .words h2 {
+    font-size: 32px;
+    margin: 18px 0 13px;
+  }
+  .words p,
+  .scene li {
+    font-size: 16px;
+  }
+  .scene {
+    padding: 26px 15px;
+    flex: 1;
+  }
+  .scene img {
+    max-height: 36svh;
+  }
+  .scene li {
+    gap: 16px;
+    padding: 13px 0;
+  }
+  .scene li:before {
+    font-size: 14px;
+  }
+  .words a {
+    font-size: 15px;
+    padding: 10px 13px;
+  }
+  .lanes {
+    max-height: 70svh;
+  }
+  .book {
+    gap: 14px;
+  }
+  .cover {
+    width: 92px;
+    height: 137px;
+    padding: 10px 9px;
+  }
+  .cover b {
+    font-size: 15px;
+  }
+  .info strong {
+    font-size: 21px;
+  }
+  .book > svg {
+    display: none;
+  }
+  .reader .intro {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .reader .primary {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .goal {
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+  .filters select {
+    max-width: 43%;
+    font-size: 13px;
+  }
+  .counts {
+    font-size: 12px;
+  }
+  .reader .eyebrow {
+    font-size: 10px;
+  }
+  .info > .goal svg {
+    flex-shrink: 0;
+  }
+  .cover div {
+    font-size: 9px;
+  }
+  nav {
+    margin-left: 0;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  .large .close {
+    top: 6px;
+    right: 6px;
+  }
+}
+@media (max-width: 370px) {
+  .cover {
+    width: 75px;
+    height: 121px;
+  }
+  .book {
+    padding: 12px;
+    gap: 10px;
+  }
+  .cover b {
+    font-size: 13px;
+  }
+  .filters {
+    display: grid;
+  }
+  .filters select {
+    max-width: none;
+  }
+  .tools {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .tools select {
+    width: 140px;
+    padding-inline: 5px;
+  }
+  .tools > .primary {
+    font-size: 12px;
+    padding: 0 7px;
+  }
+  nav a.site {
+    font-size: 12px;
+    gap: 3px;
+    padding: 0 6px;
+  }
+}
