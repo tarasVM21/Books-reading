@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { enabled } from "./firebase";
+import { GoogleButton } from "./Cloud";
 import { initial } from "./logic";
 const profiles = "br.local.profiles.1";
 async function verifier(password, salt) {
@@ -70,19 +72,13 @@ export default function Auth({ register, enter }) {
     <div className="auth-page">
       <section className="library-photo">
         <form onSubmit={submit} className="login-card">
-          <button
-            className="google-br"
-            type="button"
-            aria-disabled="true"
-            onClick={() =>
-              report(
-                "Вхід Google не налаштовано. Обери демо або локальну реєстрацію.",
-              )
-            }
-            title="Google не підключено"
-          >
-            <b>G</b> Google <small>Недоступно</small>
-          </button>
+          <GoogleButton />
+          {enabled && (
+            <div className="br-auth-hint">
+              Книги й прогрес на всіх пристроях
+            </div>
+          )}
+          <div className="br-local">або локальний профіль</div>
           {register && (
             <label>
               Ім’я <i>*</i>

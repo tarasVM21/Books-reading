@@ -1283,3 +1283,103 @@
 .br .br-head nav button {
   border-radius: 0;
 }
+.br .google-br {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  width: 100%;
+  min-height: 44px;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+.br .google-br:hover {
+  background: #edf3ff;
+  color: #203655;
+}
+.br-auth-hint,
+.br-local {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+.br-auth-hint {
+  margin-top: -9px;
+}
+.br-local {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.br-local:before,
+.br-local:after {
+  content: "";
+  flex: 1;
+  background: var(--edge);
+  height: 1px;
+}
+.sync-bar,
+.cloud-alert {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.sync-bar {
+  color: var(--ink);
+  background: var(--paper);
+  border-bottom: 1px solid var(--edge);
+}
+.sync-bar svg {
+  color: #1b9768;
+}
+.cloud-alert {
+  background: #fff1dc;
+  color: #653311;
+  font-size: 14px;
+}
+.cloud-alert button {
+  text-decoration: underline;
+}
+.sync-wait {
+  padding: 9vh 20px;
+  text-align: center;
+}
+.sync-wait p {
+  margin: 15px 0;
+}
+.cloud-area[inert] {
+  opacity: 0.75;
+}
+.cloud-area .br-head {
+  z-index: 1;
+}
+.br .google-br b {
+  font-size: 21px;
+}
+.sync-bar[data-state="offline"] svg,
+.sync-bar[data-state="error"] svg {
+  color: #d75b16;
+}
+.sync-bar[data-state="saving"] svg {
+  color: var(--muted);
+}
+.br .login-card small a {
+  color: var(--orange);
+  text-decoration: underline;
+}
+@media print {
+  .sync-bar,
+  .cloud-alert {
+    display: none;
+  }
+}

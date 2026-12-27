@@ -7,5 +7,19 @@ export default defineConfig(({ mode }) => ({
   build:
     mode === "offline"
       ? { outDir: "dist" }
-      : { outDir: "docs", assetsInlineLimit: 1000 },
+      : {
+          outDir: "docs",
+          assetsInlineLimit: 1000,
+          rollupOptions: {
+            output: {
+              manualChunks: {
+                firebase: [
+                  "firebase/app",
+                  "firebase/auth",
+                  "firebase/database",
+                ],
+              },
+            },
+          },
+        },
 }));

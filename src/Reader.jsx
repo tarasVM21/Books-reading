@@ -13,6 +13,8 @@ import "@fontsource-variable/montserrat";
 import "@fontsource/abril-fatface/latin-400.css";
 import "./reader.css";
 import { Settings, EditBook } from "./Tools";
+import { watchAuth, logoutGoogle, enabled } from "./firebase";
+import { CloudLibrary } from "./Cloud";
 import Auth from "./Auth";
 import Training from "./Training";
 import { dayKey, initial, shifted } from "./logic";
@@ -119,17 +121,24 @@ function Stars({ rating = 0, choose }) {
     </span>
   );
 }
-function Review({ book, save, close }) {
+function Review({ book, save, close, stale }) {
   const [rating, choose] = useState(book.rating || 0);
   return (
     <Box name="Резюме книги" close={close} kind="review">
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          if (stale) return;
           save({ ...book, rating, note: e.target.note.value.trim() });
         }}
       >
         <h3>Обрати рейтинг книги</h3>
+        {stale && (
+          <p role="alert">
+            Книга змінилася на іншому пристрої. Скопіюй свій текст і відкрий
+            резюме ще раз.
+          </p>
+        )}
         <Stars rating={rating} choose={choose} />
         <label>
           Резюме
@@ -139,7 +148,9 @@ function Review({ book, save, close }) {
           <button type="button" className="outline" onClick={close}>
             Назад
           </button>
-          <button className="orange">Зберегти</button>
+          <button disabled={stale} className="orange">
+            Зберегти
+          </button>
         </div>
       </form>
     </Box>
@@ -152,6 +163,9 @@ function Library({ data, commit }) {
     [sort, order] = useState(""),
     [edit, editing] = useState(null);
   const { books, plan } = data;
+  const stale = (original) =>
+    JSON.stringify(original) !==
+    JSON.stringify(books.find((b) => b.id === original.id));
   const selected = plan?.started ? plan.ids : [];
   const visible = books.filter((b) =>
     (b.title + " " + b.author).toLowerCase().includes(q.trim().toLowerCase()),
@@ -267,6 +281,7 @@ function Library({ data, commit }) {
         <EditBook
           data={data}
           book={edit}
+          stale={stale(edit)}
           Box={Box}
           commit={commit}
           close={() => editing(null)}
@@ -348,6 +363,7 @@ function Library({ data, commit }) {
       {review && (
         <Review
           book={review}
+          stale={stale(review)}
           close={() => open(null)}
           save={(book) => {
             commit({
@@ -361,14 +377,26 @@ function Library({ data, commit }) {
     </main>
   );
 }
-function Workspace({ profile, route, exit, theme }) {
+function Workspace({
+  profile,
+  route,
+  exit,
+  theme,
+  cloudData,
+  cloudCommit,
+  prepareTransfer,
+}) {
   const key = "br.data.2." + profile.id;
-  const [data, set] = useState(() =>
-    initial(key, profile.id === "demo" ? examples() : empty()),
+  const [localData, set] = useState(() =>
+    profile.cloud
+      ? null
+      : initial(key, profile.id === "demo" ? examples() : empty()),
   );
+  const data = cloudData || localData;
   const [logout, ask] = useState(false),
     [warning, warn] = useState(false);
   function commit(next) {
+    if (profile.cloud) return cloudCommit(next);
     set(next);
     try {
       localStorage.setItem(key, JSON.stringify(next));
@@ -422,6 +450,13 @@ function Workspace({ profile, route, exit, theme }) {
       {tools && (
         <Settings
           Box={Box}
+          cloud={profile.cloud}
+          cancelTransfer={() => prepareTransfer(null)}
+          transfer={
+            enabled && !profile.cloud && profile.id !== "demo"
+              ? () => prepareTransfer({ data, name: profile.name })
+              : null
+          }
           data={data}
           commit={commit}
           close={() => toggle(false)}
@@ -455,14 +490,37 @@ function Workspace({ profile, route, exit, theme }) {
   );
 }
 export default function Reader({ route }) {
+  const [google, setGoogle] = useState(null);
+  const [loading, setLoading] = useState(enabled);
+  const [transfer, prepareTransfer] = useState(null);
   const [user, set] = useState(() => {
     try {
-      return JSON.parse(sessionStorage.getItem(sessionKey));
+      const saved = JSON.parse(sessionStorage.getItem(sessionKey));
+      return saved?.cloud ? null : saved;
     } catch {
       return null;
     }
   });
-  function enter(profile) {
+  useEffect(
+    () =>
+      watchAuth((profile) => {
+        setGoogle(profile);
+        setLoading(false);
+        if (profile) {
+          try {
+            sessionStorage.removeItem(sessionKey);
+          } catch {}
+          set(null);
+          if (!["#training", "#library", "#demo"].includes(location.hash))
+            location.hash = "library";
+        }
+      }),
+    [],
+  );
+  async function enter(profile) {
+    prepareTransfer(null);
+    if (google) await logoutGoogle();
+
     try {
       sessionStorage.setItem(sessionKey, JSON.stringify(profile));
     } catch {}
@@ -470,8 +528,8 @@ export default function Reader({ route }) {
     location.hash = profile ? "library" : "login";
   }
   useEffect(() => {
-    if (route === "#demo") enter(demo);
-  }, [route]);
+    if (!loading && route === "#demo") enter(demo);
+  }, [route, loading]);
   const [dark, toggle] = useState(() => initial("br.dark", false));
   const theme = (
     <button
@@ -487,6 +545,30 @@ export default function Reader({ route }) {
       {dark ? <Sun size={18} /> : <Moon size={18} />}
     </button>
   );
+  if (loading) return <div className="br sync-wait">Відновлюю сеанс…</div>;
+  if (google)
+    return (
+      <div className={dark ? "br dark" : "br"}>
+        <CloudLibrary
+          key={google.id}
+          profile={google}
+          exit={() => enter(null)}
+          transfer={transfer}
+          clearTransfer={() => prepareTransfer(null)}
+        >
+          {(data, commit) => (
+            <Workspace
+              profile={google}
+              route={route}
+              theme={theme}
+              cloudData={data}
+              cloudCommit={commit}
+              exit={() => enter(null)}
+            />
+          )}
+        </CloudLibrary>
+      </div>
+    );
   const login = !user || route === "#register" || route === "#login";
   return (
     <div className={dark ? "br dark" : "br"}>
@@ -512,6 +594,7 @@ export default function Reader({ route }) {
           theme={theme}
           key={user.id}
           profile={user}
+          prepareTransfer={prepareTransfer}
           route={route}
           exit={() => enter(null)}
         />

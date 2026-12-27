@@ -272,7 +272,7 @@ export default function Training({ data, commit, Box }) {
               </select>
               <button
                 className="outline"
-                disabled={!choice}
+                disabled={!available.some((b) => b.id === choice)}
                 onClick={() => {
                   change({ ids: [...ids, choice] });
                   select("");

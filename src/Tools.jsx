@@ -1,3 +1,4 @@
+import { GoogleButton } from "./Cloud";
 import React, { useState, useRef } from "react";
 import {
   Archive,
@@ -9,7 +10,16 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import { restore, saveFile } from "./logic";
-export function Settings({ data, commit, close, Box, reset }) {
+export function Settings({
+  data,
+  commit,
+  close,
+  Box,
+  reset,
+  cloud,
+  transfer,
+  cancelTransfer,
+}) {
   const ref = useRef(null);
   const [message, set] = useState("");
   async function upload(e) {
@@ -93,9 +103,16 @@ export function Settings({ data, commit, close, Box, reset }) {
         )}
       </div>
       <p>
-        Книги й результати зберігаються на цьому пристрої. Копія містить
-        нотатки, бібліотеку й тренування без даних для входу.
+        {cloud
+          ? "Книги, нотатки, тренування й архів синхронізуються через Google-акаунт."
+          : "Книги й результати зберігаються на цьому пристрої."}{" "}
+        Копія містить нотатки, бібліотеку й тренування без даних для входу.
       </p>
+      {transfer && (
+        <GoogleButton before={transfer} cancel={cancelTransfer}>
+          Перенести до Google
+        </GoogleButton>
+      )}
       {message && <p role="alert">{message}</p>}
       <h3>
         <Archive size={16} /> Архів тренувань
@@ -120,11 +137,12 @@ export function Settings({ data, commit, close, Box, reset }) {
     </Box>
   );
 }
-export function EditBook({ book, data, Box, commit, close }) {
+export function EditBook({ book, data, Box, commit, close, stale }) {
   const locked = data.plan?.ids.includes(book.id);
   const [error, set] = useState("");
   function submit(e) {
     e.preventDefault();
+    if (stale) return;
     const form = new FormData(e.target);
     const b = {
       ...book,
@@ -150,6 +168,12 @@ export function EditBook({ book, data, Box, commit, close }) {
   return (
     <Box name="Редагування книги" close={close} kind="settings">
       <h2>Редагування книги</h2>
+      {stale && (
+        <p role="alert">
+          Книга змінилася на іншому пристрої. Відкрий її ще раз, щоб побачити
+          зміни.
+        </p>
+      )}
       <form onSubmit={submit}>
         <label>
           Назва книги
@@ -202,6 +226,7 @@ export function EditBook({ book, data, Box, commit, close }) {
         ) : (
           <button
             className="remove"
+            disabled={stale}
             type="button"
             onClick={() => {
               if (confirm("Видалити цю книгу та її резюме?")) {
@@ -221,7 +246,9 @@ export function EditBook({ book, data, Box, commit, close }) {
           <button type="button" className="outline" onClick={close}>
             Назад
           </button>
-          <button className="orange">Зберегти</button>
+          <button disabled={stale} className="orange">
+            Зберегти
+          </button>
         </div>
       </form>
     </Box>
